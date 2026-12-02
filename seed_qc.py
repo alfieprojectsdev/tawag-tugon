@@ -62,25 +62,22 @@ async def seed_qc_data():
         # 3/5-digit hotlines are dialable verbatim. Higher priority = shown
         # first in the mobile directory.
         verified_contacts = [
-            # -- Life-threatening emergencies first --
             ("National Emergency Hotline", "911", "Emergency", 100),
             ("QC Emergency Hotline (Helpline 122)", "122", "Emergency", 95),
             ("Emergency Operations Center (Landline)", "(02) 8988-4242", "Emergency", 94, "8038"),
-            ("Emergency Operations Center (Mobile 1)", "0947-885-9929", "Emergency", 93),
-            ("Emergency Operations Center (Mobile 2)", "0947-884-7498", "Emergency", 92),
-            ("Philippine Red Cross", "143", "Medical", 90),
+            ("Emergency Operations Center (Smart)", "0947-885-9929", "Emergency", 93),
+            ("Emergency Operations Center (Globe)", "0977-031-2892", "Emergency", 92),
+            ("QC EMS / Search & Rescue (Smart)", "0947-884-7498", "Rescue", 91),
+            ("QC EMS / Search & Rescue (Landline)", "(02) 8928-4396", "Rescue", 90),
+            ("Philippine Red Cross", "143", "Medical", 88),
             ("QC Police District (QCPD)", "(02) 8925-8326", "Police", 85),
             ("QC Fire District", "(02) 8330-2344", "Fire", 80),
-            ("QC DPOS Rescue", "(02) 8928-4396", "Rescue", 75),
-            ("Red Cross - QC Chapter", "(02) 8403-1063", "Medical", 70),
-            # -- Public safety / welfare --
             ("MMDA (Traffic & Road Emergencies)", "136", "Traffic", 60),
             ("Bantay Bata (Child Protection)", "163", "Social Welfare", 55),
             ("Barangay San Vicente Hall", "(02) 8523-9330", "Barangay", 50),
-            # -- Utilities --
             ("Meralco (Power Outages)", "16211", "Utility", 30),
             ("Manila Water (24/7 Hotline)", "1627", "Utility", 25),
-            ("PLDT Customer Service", "171", "Utility", 20),
+            ("PLDT Customer Service (any network)", "(02) 8888-8171", "Utility", 20),
         ]
 
         # Clean-slate reseed: drop this tenant's existing contacts so stale

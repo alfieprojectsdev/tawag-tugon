@@ -103,16 +103,27 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
     );
     // Opens the dialer pre-filled (no CALL_PHONE permission). Commas are
     // kept, so the dialer sends the local by itself once the PBX answers.
-    final uri = Uri(scheme: 'tel', path: dialString);
+    // On Android, MainActivity sends it straight to the default dialer so
+    // Viber/Zoom don't trigger an "Open with" chooser.
+    try {
+      final opened = await _dialerChannel.invokeMethod<bool>('dial', {
+        'number': dialString,
+      });
+      if (opened == true) return;
+    } catch (e) {
+      debugPrint('Dialer channel failed, falling back to tel: link: $e');
+    }
 
     // Don't gate on canLaunchUrl: with Android 11+ package visibility it
     // reports false even when a handler exists.
     try {
-      await launchUrl(uri);
+      await launchUrl(Uri(scheme: 'tel', path: dialString));
     } catch (e) {
       debugPrint('Could not launch dialer for $dialString: $e');
     }
   }
+
+  static const _dialerChannel = MethodChannel('tawag_tugon/dialer');
 
   @override
   Widget build(BuildContext context) {

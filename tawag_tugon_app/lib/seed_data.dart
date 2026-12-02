@@ -2,7 +2,8 @@
 /// database so the app works on first launch with no network sync. A sync
 /// against the API replaces them wholesale.
 ///
-/// Verified QC / Metro Manila hotlines as of 2026. Landlines carry the (02)
+/// QC / Metro Manila hotlines, checked against quezoncity.gov.ph and 2026
+/// reporting on 2026-12-02 (see docs/NUMBERS-CHECK-2026-12.md). Landlines carry the (02)
 /// area code + NTC 8-digit format so mobile dialing works as-is. A PBX local
 /// goes in 'extension', never in 'phone_number' (see dialer.dart).
 ///
@@ -37,7 +38,7 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
-    'name': 'Emergency Operations Center (Mobile 1)',
+    'name': 'Emergency Operations Center (Smart)',
     'phone_number': '0947-885-9929',
     'category': 'Emergency',
     'priority': 93,
@@ -45,10 +46,26 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
-    'name': 'Emergency Operations Center (Mobile 2)',
-    'phone_number': '0947-884-7498',
+    'name': 'Emergency Operations Center (Globe)',
+    'phone_number': '0977-031-2892',
     'category': 'Emergency',
     'priority': 92,
+    'protocol': 'tel',
+    'tenant_id': 1,
+  },
+  {
+    'name': 'QC EMS / Search & Rescue (Smart)',
+    'phone_number': '0947-884-7498',
+    'category': 'Rescue',
+    'priority': 91,
+    'protocol': 'tel',
+    'tenant_id': 1,
+  },
+  {
+    'name': 'QC EMS / Search & Rescue (Landline)',
+    'phone_number': '(02) 8928-4396',
+    'category': 'Rescue',
+    'priority': 90,
     'protocol': 'tel',
     'tenant_id': 1,
   },
@@ -56,7 +73,7 @@ const List<Map<String, dynamic>> seedContacts = [
     'name': 'Philippine Red Cross',
     'phone_number': '143',
     'category': 'Medical',
-    'priority': 90,
+    'priority': 88,
     'protocol': 'tel',
     'tenant_id': 1,
   },
@@ -73,22 +90,6 @@ const List<Map<String, dynamic>> seedContacts = [
     'phone_number': '(02) 8330-2344',
     'category': 'Fire',
     'priority': 80,
-    'protocol': 'tel',
-    'tenant_id': 1,
-  },
-  {
-    'name': 'QC DPOS Rescue',
-    'phone_number': '(02) 8928-4396',
-    'category': 'Rescue',
-    'priority': 75,
-    'protocol': 'tel',
-    'tenant_id': 1,
-  },
-  {
-    'name': 'Red Cross - QC Chapter',
-    'phone_number': '(02) 8403-1063',
-    'category': 'Medical',
-    'priority': 70,
     'protocol': 'tel',
     'tenant_id': 1,
   },
@@ -133,8 +134,8 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
-    'name': 'PLDT Customer Service',
-    'phone_number': '171',
+    'name': 'PLDT Customer Service (any network)',
+    'phone_number': '(02) 8888-8171',
     'category': 'Utility',
     'priority': 20,
     'protocol': 'tel',
