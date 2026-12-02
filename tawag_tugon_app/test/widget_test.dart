@@ -1,30 +1,52 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:tawag_tugon_app/main.dart';
+import 'package:tawag_tugon_app/dialer.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('buildDialString', () {
+    test('plain hotline is dialed as-is', () {
+      expect(buildDialString('911'), '911');
+      expect(buildDialString('0947-885-9929'), '09478859929');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('local written into the number is split and appended after pauses', () {
+      expect(buildDialString('(02) 8988-4242 local 8038'), '0289884242,,8038');
+      expect(buildDialString('(02) 8988-4242 loc. 8038'), '0289884242,,8038');
+      expect(buildDialString('02-8988-4242 ext 8038'), '0289884242,,8038');
+      expect(buildDialString('(02) 8988-4242 x8038'), '0289884242,,8038');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('explicit extension field wins over the text', () {
+      expect(
+        buildDialString('(02) 8988-4242', extension: '8038'),
+        '0289884242,,8038',
+      );
+      expect(
+        buildDialString('(02) 8988-4242 local 1111', extension: '8038'),
+        '0289884242,,8038',
+      );
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('pause count is configurable; 0 means wait for the caller', () {
+      expect(
+        buildDialString('(02) 8988-4242', extension: '8038', pauses: 3),
+        '0289884242,,,8038',
+      );
+      expect(
+        buildDialString('(02) 8988-4242', extension: '8038', pauses: 0),
+        '0289884242;8038',
+      );
+    });
+
+    test('the old bug: the local is no longer glued onto the trunkline', () {
+      expect(buildDialString('(02) 8988-4242 local 8038'), isNot('02898842428038'));
+    });
+  });
+
+  test('displayNumber shows an explicit local', () {
+    expect(displayNumber('(02) 8988-4242', '8038'), '(02) 8988-4242 loc. 8038');
+    expect(displayNumber('(02) 8988-4242 local 8038', null), '(02) 8988-4242 local 8038');
+    // Explicit local wins and the text one is not shown alongside it.
+    expect(displayNumber('(02) 8988-4242 local 7245', '8038'), '(02) 8988-4242 loc. 8038');
   });
 }

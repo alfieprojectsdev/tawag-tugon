@@ -1,74 +1,120 @@
-name: Build & Release Android APK
-
-# Builds the Flutter app in tawag_tugon_app/ and attaches a downloadable
-# debug-signed release APK to a GitHub Release. Good enough for sideloading
-# onto test devices (Ayok / Alfie); NOT signed for Play Store distribution.
+# Builds the signed Android APK from a version tag and attaches it to a
+# GitHub release with generated notes. People install from:
+#   https://github.com/alfieprojectsdev/tawag-tugon/releases/latest/download/tawag-tugon.apk
 #
-# Two ways to trigger:
-#   1. Push a version tag, e.g.:  git tag v0.1.0 && git push origin v0.1.0
-#   2. Run manually from the Actions tab ("Run workflow") for an ad-hoc build.
+# To release: bump `version` in tawag_tugon_app/pubspec.yaml (and the +build
+# number), merge to main, then push a matching tag, e.g.
+# `git tag v0.3.0` and `git push origin v0.3.0`.
+#
+# Needs these repository secrets, or the job stops before building: a
+# debug-signed APK can't update installs signed with the release key.
+#   RELEASE_KEYSTORE_BASE64  base64 of the release .jks
+#   RELEASE_STORE_PASSWORD, RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS
+#
+# A release published by hand (`gh release create`, with the same title and
+# asset name) also creates the tag; this job then sees the release exists
+# and stops without doing anything.
+
+name: Release
 
 on:
   push:
-    tags:
-      - "v*"
-  workflow_dispatch:
-    inputs:
-      release_name:
-        description: "Release name/tag for this manual build (e.g. v0.1.0-test)"
-        required: true
-        default: "manual-build"
+    tags: ['v*']
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  release:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: tawag_tugon_app
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+
+      - name: Skip if the release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists (published by hand); nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check tag matches pubspec version
+        if: steps.existing.outputs.skip != 'true'
+        run: |
+          pubspec_version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_NAME" != "v$pubspec_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $pubspec_version (expected v$pubspec_version)."
+            exit 1
+          fi
+
+      - name: Restore release keystore
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Release keystore secrets are not set; refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+          } > android/key.properties
 
       - name: Set up Java
+        if: steps.existing.outputs.skip != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
+      # Pinned: newer Flutter releases raise the minimum Gradle/AGP/Kotlin
+      # versions (3.50 needed Gradle 9.3.1+), which breaks builds unannounced.
       - name: Set up Flutter
+        if: steps.existing.outputs.skip != 'true'
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.50.1"
           channel: "stable"
 
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build release APK
-        run: flutter build apk --release
-
-      - name: Determine release tag
-        id: tag
+      - name: Analyze and test
+        if: steps.existing.outputs.skip != 'true'
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.release_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          fi
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
 
-      - name: Create GitHub Release with APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.tag }}
-          name: Tawag-Tugon ${{ steps.tag.outputs.tag }}
-          body: |
-            Test build of the Tawag-Tugon Android app.
-            Debug-signed APK — for sideloading onto test devices only, not a
-            Play Store release. Download `app-release.apk` below and install
-            directly on an Android phone (enable "install from unknown
-            sources" if prompted).
-          files: tawag_tugon_app/build/app/outputs/flutter-apk/app-release.apk
-          draft: false
-          prerelease: true
+      - name: Build signed APK
+        if: steps.existing.outputs.skip != 'true'
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk tawag-tugon.apk
+
+      # Notes = .github/release-intro.md (what it is, how to sideload) + the
+      # APK's SHA-256, then GitHub's generated "What's Changed" list.
+      - name: Create release
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            cat ../.github/release-intro.md
+            echo
+            echo "SHA-256 of tawag-tugon.apk: \`$(sha256sum tawag-tugon.apk | cut -d' ' -f1)\`"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" tawag-tugon.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Tawag-Tugon $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes
