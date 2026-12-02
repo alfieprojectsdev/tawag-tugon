@@ -89,12 +89,19 @@ async def seed_qc_data():
             await session.delete(old_contact)
         await session.commit()
 
+        # Short lines shown under a number in the app.
+        notes = {
+            "163": "Listed hours 7 AM to 7 PM",
+            "(02) 8888-8171": "Works from any network",
+        }
+
         logger.info("Seeding %d verified QC contacts...", len(verified_contacts))
         for name, phone_number, category, priority, *local in verified_contacts:
             session.add(Contact(
                 name=name,
                 phone_number=phone_number,
                 extension=local[0] if local else None,
+                note=notes.get(phone_number),
                 category=category,
                 priority=priority,
                 protocol="tel",

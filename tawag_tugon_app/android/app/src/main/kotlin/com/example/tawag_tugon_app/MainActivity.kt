@@ -13,17 +13,33 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tawag_tugon/dialer")
             .setMethodCallHandler { call, result ->
-                if (call.method != "dial") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "dial" -> {
+                        val number = call.argument<String>("number")
+                        result.success(!number.isNullOrEmpty() && openDialer(number))
+                    }
+                    "share" -> {
+                        val text = call.argument<String>("text")
+                        result.success(!text.isNullOrEmpty() && shareText(text))
+                    }
+                    else -> result.notImplemented()
                 }
-                val number = call.argument<String>("number")
-                if (number.isNullOrEmpty()) {
-                    result.success(false)
-                    return@setMethodCallHandler
-                }
-                result.success(openDialer(number))
             }
+    }
+
+    // Android's share sheet with plain text, so a number can go straight
+    // into a Messenger or Viber group chat.
+    private fun shareText(text: String): Boolean {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        return try {
+            startActivity(Intent.createChooser(send, null))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
     }
 
     // Opens the phone's default dialer pre-filled with `number` (commas and

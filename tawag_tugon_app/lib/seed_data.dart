@@ -104,6 +104,7 @@ const List<Map<String, dynamic>> seedContacts = [
   {
     'name': 'Bantay Bata (Child Protection)',
     'phone_number': '163',
+    'note': 'Listed hours 7 AM to 7 PM',
     'category': 'Social Welfare',
     'priority': 55,
     'protocol': 'tel',
@@ -136,6 +137,7 @@ const List<Map<String, dynamic>> seedContacts = [
   {
     'name': 'PLDT Customer Service (any network)',
     'phone_number': '(02) 8888-8171',
+    'note': 'Works from any network',
     'category': 'Utility',
     'priority': 20,
     'protocol': 'tel',

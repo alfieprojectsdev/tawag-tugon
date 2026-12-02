@@ -14,6 +14,7 @@ class Contact(Base, table=True):
         default=2,
         description="Dialer pauses (~3 s each) before sending the local; 0 = dialer asks before sending",
     )
+    note: Optional[str] = Field(default=None, description="Short line shown under the number, e.g. hours")
     avatar_url: Optional[str] = None
     category: Optional[str] = Field(default="S", description="E.g., Police, Fire, Medical, Other")
     priority: int = Field(default=0, description="Higher number means higher priority")
