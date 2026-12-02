@@ -3,7 +3,6 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from app.core.config import settings
 from app.models.tenant import Tenant
 from app.models.contact import Contact
-from app.models.news import News
 from app.models.user import User
 
 # Configure basic logging
@@ -72,22 +71,6 @@ def seed_data():
 
         for contact in qc_contacts + vigan_contacts:
             session.add(contact)
-
-        logger.info("Seeding Newsletters...")
-
-        # News for QC
-        qc_news = [
-            News(title="Road Clearing Operations this Weekend", content="Please be advised of the road clearing operations along West Avenue. Expect heavy traffic and use alternate routes.", tenant_id=qc_tenant.id),
-            News(title="Suspension of Classes", content="Due to heavy rains, classes in all levels in QC are suspended today.", tenant_id=qc_tenant.id)
-        ]
-
-        # News for Vigan
-        vigan_news = [
-            News(title="Heritage Festival Preparation", content="Calle Crisologo will be closed to all vehicular traffic starting 5 PM for the festival preparations.", tenant_id=vigan_tenant.id)
-        ]
-
-        for news in qc_news + vigan_news:
-            session.add(news)
 
         session.commit()
         logger.info("Demo data successfully injected!")

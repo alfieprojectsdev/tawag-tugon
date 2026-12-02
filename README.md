@@ -3,8 +3,10 @@
 **Tawag-Tugon** (Call & Response) is a white-label emergency-directory app + lightweight
 backend for Philippine Local Government Units (LGUs). It gives constituents an
 **offline-first, speed-dial directory** of emergency responders — barangay, police,
-hospitals, fire — reachable by phone, Viber, or Messenger, plus a **local
-announcements** feed. One codebase is re-skinned per LGU (name, seal, colors), so it can
+hospitals, fire — one tap from the phone dialer. Trunkline numbers with a local
+(e.g. QC Hall's `(02) 8988-4242 local 8038`) are dialed with the local appended, so
+the caller doesn't wait for an operator. It is a speed dialer only: the news feed and
+scraper were removed in December 2026. One codebase is re-skinned per LGU (name, seal, colors), so it can
 be presented to different city/district officials.
 
 > **Scope note:** This project is intentionally scoped to a minimal **Version 1**. The V1
@@ -54,8 +56,7 @@ app/
 ├── api/v1/     # Versioned API endpoints (lgu = admin, public = mobile)
 ├── core/       # Security (JWT), Config (Pydantic Settings)
 ├── db/         # Session management
-├── models/     # SQLModel schemas (Tenant, Contact, News, User)
-└── services/   # Business logic
+├── models/     # SQLModel schemas (Tenant, Contact, User)
 tawag_tugon_app/ # Flutter mobile client
 ```
 

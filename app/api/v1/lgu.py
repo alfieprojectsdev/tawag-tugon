@@ -8,7 +8,6 @@ from app.core import security
 from app.db.session import get_session
 from app.models.tenant import Tenant
 from app.models.contact import Contact
-from app.models.news import News
 from app.models.user import User
 from pydantic import BaseModel
 
@@ -61,28 +60,6 @@ async def create_contact(
     await session.refresh(contact)
     return contact
 
-@router.get("/news", response_model=List[News])
-async def read_news(
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(deps.get_current_user)
-) -> Any:
-    statement = select(News).where(News.tenant_id == current_user.tenant_id)
-    result = await session.execute(statement)
-    return result.scalars().all()
-
-@router.post("/news", response_model=News)
-async def create_news(
-    *,
-    session: AsyncSession = Depends(get_session),
-    news_in: News,
-    current_user: User = Depends(deps.get_current_user)
-) -> Any:
-    news = News.model_validate(news_in, update={"tenant_id": current_user.tenant_id})
-    session.add(news)
-    await session.commit()
-    await session.refresh(news)
-    return news
-
 @router.put("/tenant", response_model=Tenant)
 async def update_tenant(
     *,
@@ -108,35 +85,3 @@ async def update_tenant(
     await session.commit()
     await session.refresh(tenant)
     return tenant
-
-from pydantic import BaseModel, HttpUrl
-from app.services.scraper import scraper_service
-
-class ScrapeRequest(BaseModel):
-    url: HttpUrl
-
-@router.post("/scrape", response_model=dict)
-async def trigger_news_scrape(
-    scrape_in: ScrapeRequest,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(deps.get_current_user)
-) -> Any:
-    """
-    Manually triggers the web scraper to fetch news from a target URL 
-    and store it under the current admin's LGU tenant.
-    """
-    try:
-        # Pass the current user's tenant_id so the news is linked to their specific LGU
-        news_item = await scraper_service.fetch_and_store_news(
-            session=session, 
-            tenant_id=current_user.tenant_id, 
-            url=str(scrape_in.url)
-        )
-        
-        if news_item:
-            return {"status": "success", "message": "News scraped and saved successfully!", "data": news_item.title}
-        else:
-            return {"status": "skipped", "message": "No new articles found or item already exists."}
-            
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Scraping failed: {str(e)}")
