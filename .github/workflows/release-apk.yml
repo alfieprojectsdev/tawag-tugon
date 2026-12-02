@@ -101,12 +101,20 @@ jobs:
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk tawag-tugon.apk
 
+      # Notes = .github/release-intro.md (what it is, how to sideload) + the
+      # APK's SHA-256, then GitHub's generated "What's Changed" list.
       - name: Create release
         if: steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          {
+            cat ../.github/release-intro.md
+            echo
+            echo "SHA-256 of tawag-tugon.apk: \`$(sha256sum tawag-tugon.apk | cut -d' ' -f1)\`"
+          } > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" tawag-tugon.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "Tawag-Tugon $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
             --generate-notes
