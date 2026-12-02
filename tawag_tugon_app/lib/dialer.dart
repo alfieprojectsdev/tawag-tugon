@@ -58,5 +58,7 @@ String buildDialString(
 String displayNumber(String phoneNumber, String? extension) {
   final explicit = _dialable(extension ?? '');
   if (explicit.isEmpty) return phoneNumber;
-  return '$phoneNumber loc. $explicit';
+  // The explicit local is the one dialed, so drop any local written into
+  // the number itself rather than showing two.
+  return '${splitLocal(phoneNumber).trunk} loc. $explicit';
 }

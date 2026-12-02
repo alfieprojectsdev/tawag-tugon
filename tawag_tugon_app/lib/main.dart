@@ -94,6 +94,7 @@ class SpeedDialScreen extends StatefulWidget {
 class _SpeedDialScreenState extends State<SpeedDialScreen> {
   List<Map<String, dynamic>> _contacts = [];
   bool _isLoading = true;
+  bool _isSyncing = false;
 
   static const _channel = MethodChannel('tawag_tugon/dialer');
 
@@ -111,10 +112,13 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
     });
   }
 
-  // Pulls the contact list from the API. Offline-first: any failure keeps
-  // the bundled/cached list untouched.
+  // Pulls the contact list from the API. Offline-first: any failure, or a
+  // response with no contacts, keeps the bundled/cached list untouched. The
+  // list stays on screen while this runs (a thin bar shows progress), since
+  // the server is often unreachable and the timeout is 8 s.
   Future<void> _syncWithServer() async {
-    setState(() => _isLoading = true);
+    if (_isSyncing) return;
+    setState(() => _isSyncing = true);
     final manifestUrl =
         'http://${Env.serverIp}:8000/api/v1/public/qc/manifest';
 
@@ -126,6 +130,9 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
       if (response.statusCode == 200) {
         final Map<String, dynamic> body = json.decode(response.body);
         final List<dynamic> items = body['contacts'] ?? [];
+        if (items.isEmpty) {
+          throw const FormatException('manifest has no contacts');
+        }
         await DatabaseHelper.instance.replaceContacts([
           for (final item in items)
             {
@@ -149,6 +156,7 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
     }
 
     await _refreshData();
+    if (mounted) setState(() => _isSyncing = false);
   }
 
   Future<void> _dial(Map<String, dynamic> contact) async {
@@ -198,11 +206,18 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
 
   Future<void> _share(Map<String, dynamic> contact) async {
     final text = '${contact['name']}: ${_plainNumber(contact)}';
+    bool? shared;
     try {
-      await _channel.invokeMethod<bool>('share', {'text': text});
+      shared = await _channel.invokeMethod<bool>('share', {'text': text});
     } catch (e) {
       debugPrint('Share failed: $e');
     }
+    if (shared == true) return;
+    await Clipboard.setData(ClipboardData(text: _plainNumber(contact)));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Couldn't open sharing. Number copied instead.")),
+    );
   }
 
   @override
@@ -234,6 +249,12 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
           ),
           const SizedBox(width: 8),
         ],
+        bottom: _isSyncing
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: LinearProgressIndicator(minHeight: 3),
+              )
+            : null,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -322,6 +343,11 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
     return Semantics(
       button: true,
       label: 'Call $name, ${_plainNumber(contact)}',
+      onLongPressHint: 'Details, copy and share',
+      // excludeSemantics drops the InkWell's own actions, so restate them
+      // here or TalkBack's double-tap does nothing.
+      onTap: () => _dial(contact),
+      onLongPress: () => _showDetail(contact),
       excludeSemantics: true,
       child: Material(
         color: filled ?? Colors.white,
@@ -402,6 +428,8 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
       button: true,
       label: 'Call ${contact['name']}, ${_plainNumber(contact)}',
       onLongPressHint: 'Details, copy and share',
+      onTap: () => _dial(contact),
+      onLongPress: () => _showDetail(contact),
       excludeSemantics: true,
       child: InkWell(
         onTap: () => _dial(contact),
@@ -517,7 +545,7 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '1. Your phone rings the trunkline.\n'
-                  '2. When the recording answers, it waits about ${pauses * 3} seconds.\n'
+                  '${pauses > 0 ? '2. When the recording answers, it waits about ${pauses * 3} seconds.' : '2. When the recording asks for the local, tap the send button in your dialer.'}\n'
                   '3. It dials local $local for you. No need to ask the operator.',
                   style: const TextStyle(fontSize: 14, height: 1.5, color: _ink),
                 ),

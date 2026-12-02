@@ -46,5 +46,7 @@ void main() {
   test('displayNumber shows an explicit local', () {
     expect(displayNumber('(02) 8988-4242', '8038'), '(02) 8988-4242 loc. 8038');
     expect(displayNumber('(02) 8988-4242 local 8038', null), '(02) 8988-4242 local 8038');
+    // Explicit local wins and the text one is not shown alongside it.
+    expect(displayNumber('(02) 8988-4242 local 7245', '8038'), '(02) 8988-4242 loc. 8038');
   });
 }
