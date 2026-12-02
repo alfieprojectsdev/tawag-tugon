@@ -301,7 +301,7 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
         ? [
             Text(number, style: TextStyle(fontSize: bigFont, fontWeight: FontWeight.w800, height: 1, color: fg)),
             const SizedBox(height: 4),
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: fg)),
           ]
         : [

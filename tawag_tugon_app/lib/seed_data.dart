@@ -21,7 +21,7 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
-    'name': 'QC Emergency Hotline (Helpline 122)',
+    'name': 'QC Helpline',
     'phone_number': '122',
     'category': 'Emergency',
     'priority': 95,

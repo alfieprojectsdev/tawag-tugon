@@ -63,7 +63,7 @@ async def seed_qc_data():
         # first in the mobile directory.
         verified_contacts = [
             ("National Emergency Hotline", "911", "Emergency", 100),
-            ("QC Emergency Hotline (Helpline 122)", "122", "Emergency", 95),
+            ("QC Helpline", "122", "Emergency", 95),
             ("Emergency Operations Center (Landline)", "(02) 8988-4242", "Emergency", 94, "8038"),
             ("Emergency Operations Center (Smart)", "0947-885-9929", "Emergency", 93),
             ("Emergency Operations Center (Globe)", "0977-031-2892", "Emergency", 92),
