@@ -135,7 +135,7 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
-    'name': 'PLDT Customer Service (any network)',
+    'name': 'PLDT Customer Service',
     'phone_number': '(02) 8888-8171',
     'note': 'Works from any network',
     'category': 'Utility',

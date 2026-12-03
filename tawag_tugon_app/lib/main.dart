@@ -271,8 +271,12 @@ class _SpeedDialScreenState extends State<SpeedDialScreen> {
     final directory = buildDirectory(_contacts);
     final hero = directory.hero;
 
+    // Android 15+ draws edge-to-edge, and a ListView given its own padding
+    // doesn't add the system navigation bar's inset, so add it here or the
+    // footer ends up behind the nav bar.
+    final insets = MediaQuery.paddingOf(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      padding: EdgeInsets.fromLTRB(16 + insets.left, 16, 16 + insets.right, 28 + insets.bottom),
       children: [
         if (hero.isNotEmpty) _heroTile(hero[0], filled: _red, height: 92, bigFont: 40),
         if (hero.length > 1) ...[

@@ -77,7 +77,7 @@ async def seed_qc_data():
             ("Barangay San Vicente Hall", "(02) 8523-9330", "Barangay", 50),
             ("Meralco (Power Outages)", "16211", "Utility", 30),
             ("Manila Water (24/7 Hotline)", "1627", "Utility", 25),
-            ("PLDT Customer Service (any network)", "(02) 8888-8171", "Utility", 20),
+            ("PLDT Customer Service", "(02) 8888-8171", "Utility", 20),
         ]
 
         # Clean-slate reseed: drop this tenant's existing contacts so stale
