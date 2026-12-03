@@ -1,0 +1,104 @@
+{
+ "checked_on": "2 Dec 2026",
+ "contacts": [
+  {
+   "name": "National Emergency Hotline",
+   "phone_number": "911",
+   "category": "Emergency",
+   "priority": 100
+  },
+  {
+   "name": "QC Helpline",
+   "phone_number": "122",
+   "category": "Emergency",
+   "priority": 95
+  },
+  {
+   "name": "Emergency Operations Center (Landline)",
+   "phone_number": "(02) 8988-4242",
+   "extension": "8038",
+   "category": "Emergency",
+   "priority": 94
+  },
+  {
+   "name": "Emergency Operations Center (Smart)",
+   "phone_number": "0947-885-9929",
+   "category": "Emergency",
+   "priority": 93
+  },
+  {
+   "name": "Emergency Operations Center (Globe)",
+   "phone_number": "0977-031-2892",
+   "category": "Emergency",
+   "priority": 92
+  },
+  {
+   "name": "QC EMS / Search & Rescue (Smart)",
+   "phone_number": "0947-884-7498",
+   "category": "Rescue",
+   "priority": 91
+  },
+  {
+   "name": "QC EMS / Search & Rescue (Landline)",
+   "phone_number": "(02) 8928-4396",
+   "category": "Rescue",
+   "priority": 90
+  },
+  {
+   "name": "Philippine Red Cross",
+   "phone_number": "143",
+   "category": "Medical",
+   "priority": 88
+  },
+  {
+   "name": "QC Police District (QCPD)",
+   "phone_number": "(02) 8925-8326",
+   "category": "Police",
+   "priority": 85
+  },
+  {
+   "name": "QC Fire District",
+   "phone_number": "(02) 8330-2344",
+   "category": "Fire",
+   "priority": 80
+  },
+  {
+   "name": "MMDA (Traffic & Road Emergencies)",
+   "phone_number": "136",
+   "category": "Traffic",
+   "priority": 60
+  },
+  {
+   "name": "Bantay Bata (Child Protection)",
+   "phone_number": "163",
+   "note": "Listed hours 7 AM to 7 PM",
+   "category": "Social Welfare",
+   "priority": 55
+  },
+  {
+   "name": "Barangay San Vicente Hall",
+   "phone_number": "(02) 8523-9330",
+   "category": "Barangay",
+   "priority": 50
+  },
+  {
+   "name": "Meralco (Power Outages)",
+   "phone_number": "16211",
+   "category": "Utility",
+   "priority": 30
+  },
+  {
+   "name": "Manila Water (24/7 Hotline)",
+   "phone_number": "1627",
+   "category": "Utility",
+   "priority": 25
+  },
+  {
+   "name": "PLDT Customer Service",
+   "phone_number": "(02) 8888-8171",
+   "note": "Works from any network",
+   "category": "Utility",
+   "priority": 20
+  }
+ ]
+}
