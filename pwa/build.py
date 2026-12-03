@@ -74,7 +74,16 @@ def make_icons() -> None:
     from PIL import Image, ImageDraw, ImageFont
 
     icons.mkdir(exist_ok=True)
-    font_path = Path("C:/Windows/Fonts/seguisym.ttf")
+    # Any font with the ☎ (U+260E) glyph works; these ship with Windows,
+    # macOS and most Linux desktops respectively.
+    candidates = [
+        Path("C:/Windows/Fonts/seguisym.ttf"),
+        Path("/System/Library/Fonts/Apple Symbols.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ]
+    font_path = next((p for p in candidates if p.exists()), None)
+    if font_path is None:
+        sys.exit("No font with the ☎ glyph found; add one to make_icons() or copy the icons from git.")
     for name, (size, radius) in wanted.items():
         img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         draw = ImageDraw.Draw(img)

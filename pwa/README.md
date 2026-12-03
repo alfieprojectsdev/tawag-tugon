@@ -16,6 +16,19 @@ That rewrites `contacts.json` and `sw.js`. Rerun it after any change to `index.h
 
 ## Deploy
 
+First time only: create the `gh-pages` branch with nothing in it but a `.nojekyll` file, and set GitHub Pages to serve that branch's root (repo Settings → Pages).
+
+```powershell
+git switch --orphan gh-pages
+New-Item .nojekyll -ItemType File
+git add .nojekyll
+git commit -m "Start gh-pages"
+git push -u origin gh-pages
+git switch main
+```
+
+Every deploy:
+
 ```powershell
 git worktree add ..\tawag-tugon-pages gh-pages
 Copy-Item pwa\index.html, pwa\contacts.json, pwa\manifest.webmanifest, pwa\sw.js ..\tawag-tugon-pages\ -Force

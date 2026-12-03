@@ -275,14 +275,20 @@ function openDetail(c) {
     : '';
   how.hidden = !local;
   document.getElementById('d-call').href = telHref(c);
-  dialog.showModal();
+  // <dialog>.showModal arrived in iOS 15.4; older iPhones get a plain open sheet.
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
 }
 document.getElementById('app').addEventListener('click', (e) => {
   const btn = e.target.closest('button.more');
   if (btn) openDetail(contacts[Number(btn.dataset.i)]);
 });
-dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+function closeDetail() {
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+}
+dialog.querySelector('.close').addEventListener('click', closeDetail);
+dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDetail(); });
 
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -296,16 +302,16 @@ async function copy(text) {
 }
 document.getElementById('d-copy').addEventListener('click', async () => {
   const ok = await copy(plainNumber(current));
-  dialog.close();
+  closeDetail();
   toast(ok ? 'Number copied' : "Couldn't copy. Press and hold the number to select it.");
 });
 document.getElementById('d-share').addEventListener('click', async () => {
   const text = `${current.name}: ${plainNumber(current)}`;
   if (navigator.share) {
-    try { await navigator.share({ text }); dialog.close(); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ text }); closeDetail(); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const ok = await copy(text);
-  dialog.close();
+  closeDetail();
   toast(ok ? "Sharing isn't available here. Number copied instead." : "Couldn't share or copy.");
 });
 
@@ -313,9 +319,13 @@ document.getElementById('d-share').addEventListener('click', async () => {
 (function installTip() {
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (standalone || !ios || localStorage.getItem('installTipHidden')) return;
-  document.getElementById('install-text').textContent =
-    'Keep this on your Home Screen: tap Share (the square with an arrow) in Safari, then "Add to Home Screen". It works offline after that.';
+  // Links from the Facebook group open in Facebook's own browser, which has
+  // no Add to Home Screen; people have to move to Safari first.
+  const inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram/.test(navigator.userAgent);
+  if (standalone || !ios || (!inApp && localStorage.getItem('installTipHidden'))) return;
+  document.getElementById('install-text').textContent = inApp
+    ? 'To keep this on your phone, open it in Safari first: tap ⋯ (or the share icon) at the top or bottom, then "Open in external browser". In Safari, tap Share, then "Add to Home Screen".'
+    : 'Keep this on your Home Screen: tap Share (the square with an arrow) in Safari, then "Add to Home Screen". It works offline after that.';
   const box = document.getElementById('install');
   box.hidden = false;
   document.getElementById('install-dismiss').addEventListener('click', () => {
