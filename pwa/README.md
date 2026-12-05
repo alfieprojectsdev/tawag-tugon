@@ -9,7 +9,7 @@ Served from the `gh-pages` branch at https://alfieprojectsdev.github.io/tawag-tu
 The Android app's `tawag_tugon_app/lib/seed_data.dart` is the source of truth.
 
 ```powershell
-uv run --no-project --with pillow python pwa/build.py
+uv run --no-project python pwa/build.py
 ```
 
 That rewrites `contacts.json` and `sw.js`. Rerun it after any change to `index.html` too: the offline cache name is a hash of the served files, and an unchanged name means phones keep the old copy.

@@ -1,13 +1,14 @@
 """Build the web (PWA) version's data from the Android app's sources.
 
-    uv run --no-project --with pillow python pwa/build.py
+    uv run --no-project python pwa/build.py
+
+Icons come from tools/make_icons.py (shared with the Android app).
 
 Writes, next to this file:
   contacts.json  the contacts from tawag_tugon_app/lib/seed_data.dart, plus
                  the "last checked" date from lib/main.dart
   sw.js          from sw.template.js, with a cache name that changes whenever
                  any served file changes, so phones pick up new numbers
-  icons/         app icons (only if missing; needs Pillow)
 
 The Android app is the source of truth: change numbers in seed_data.dart,
 then rerun this and redeploy.
@@ -61,45 +62,17 @@ def read_checked_on() -> str:
     return m.group(1)
 
 
-def make_icons() -> None:
-    icons = HERE / "icons"
-    wanted = {
-        "icon-192.png": (192, 0.22),
-        "icon-512.png": (512, 0.22),
-        "apple-touch-icon.png": (180, 0.0),  # iOS rounds the corners itself
-        "maskable-512.png": (512, 0.0),      # Android crops to its own shape
-    }
-    if all((icons / name).exists() for name in wanted):
-        return
-    from PIL import Image, ImageDraw, ImageFont
-
-    icons.mkdir(exist_ok=True)
-    # Any font with the ☎ (U+260E) glyph works; these ship with Windows,
-    # macOS and most Linux desktops respectively.
-    candidates = [
-        Path("C:/Windows/Fonts/seguisym.ttf"),
-        Path("/System/Library/Fonts/Apple Symbols.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-    ]
-    font_path = next((p for p in candidates if p.exists()), None)
-    if font_path is None:
-        sys.exit("No font with the ☎ glyph found; add one to make_icons() or copy the icons from git.")
-    for name, (size, radius) in wanted.items():
-        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        draw.rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * radius), fill="#B3261E")
-        # Maskable icons keep the glyph inside the central 80% safe zone.
-        glyph_size = int(size * (0.46 if name.startswith("maskable") else 0.56))
-        font = ImageFont.truetype(str(font_path), glyph_size)
-        draw.text((size / 2, size / 2), "\u260E", font=font, fill="white", anchor="mm")
-        img.save(icons / name)
+def check_icons() -> None:
+    missing = [rel for rel in SERVED if rel.startswith("icons/") and not (HERE / rel).exists()]
+    if missing:
+        sys.exit(f"Missing {missing}: run tools/make_icons.py first.")
 
 
 def main() -> None:
     contacts = read_contacts()
     data = {"checked_on": read_checked_on(), "contacts": contacts}
     (HERE / "contacts.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    make_icons()
+    check_icons()
 
     digest = hashlib.sha256()
     for rel in SERVED:
