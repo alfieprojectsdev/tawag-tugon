@@ -4,7 +4,7 @@
 // (an emergency page must not wait on a weak signal), and refreshed from
 // the network in the background for next time. A new deploy changes the
 // cache name, so the new files are fetched on install and old caches go.
-const CACHE = 'tawag-tugon-2d285c29d3c4';
+const CACHE = 'tawag-tugon-7062195d5119';
 const ASSETS = ["./", "index.html", "contacts.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener('install', (event) => {
