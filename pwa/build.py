@@ -69,10 +69,10 @@ def check_icons() -> None:
 
 
 def main() -> None:
+    check_icons()  # before writing anything, so a failed build leaves no half-update
     contacts = read_contacts()
     data = {"checked_on": read_checked_on(), "contacts": contacts}
     (HERE / "contacts.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    check_icons()
 
     digest = hashlib.sha256()
     for rel in SERVED:
