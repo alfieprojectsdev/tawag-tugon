@@ -3,7 +3,8 @@
 /// against the API replaces them wholesale.
 ///
 /// QC / Metro Manila hotlines, checked against quezoncity.gov.ph and 2026
-/// reporting on 2026-12-02 (see docs/NUMBERS-CHECK-2026-12.md). Landlines carry the (02)
+/// reporting on 2026-12-02, plus three added 2026-12-06 (see
+/// docs/NUMBERS-CHECK-2026-12.md). Landlines carry the (02)
 /// area code + NTC 8-digit format so mobile dialing works as-is. A PBX local
 /// goes in 'extension', never in 'phone_number' (see dialer.dart).
 ///
@@ -70,6 +71,15 @@ const List<Map<String, dynamic>> seedContacts = [
     'tenant_id': 1,
   },
   {
+    'name': 'Emergency Operations Center (Landline 2)',
+    'phone_number': '(02) 8927-5914',
+    'note': 'Try this if the first landline is busy',
+    'category': 'Emergency',
+    'priority': 89,
+    'protocol': 'tel',
+    'tenant_id': 1,
+  },
+  {
     'name': 'Philippine Red Cross',
     'phone_number': '143',
     'category': 'Medical',
@@ -107,6 +117,24 @@ const List<Map<String, dynamic>> seedContacts = [
     'note': 'Listed hours 7 AM to 7 PM',
     'category': 'Social Welfare',
     'priority': 55,
+    'protocol': 'tel',
+    'tenant_id': 1,
+  },
+  {
+    'name': 'Barangay San Vicente Hotline (Smart)',
+    'phone_number': '0961-955-2092',
+    'note': 'Emergencies and complaints',
+    'category': 'Barangay',
+    'priority': 52,
+    'protocol': 'tel',
+    'tenant_id': 1,
+  },
+  {
+    'name': 'Barangay San Vicente Hotline (Globe)',
+    'phone_number': '0954-477-0593',
+    'note': 'Emergencies and complaints',
+    'category': 'Barangay',
+    'priority': 51,
     'protocol': 'tel',
     'tenant_id': 1,
   },
