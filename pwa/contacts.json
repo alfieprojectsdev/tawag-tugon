@@ -33,13 +33,6 @@
    "priority": 92
   },
   {
-   "name": "QCDRRMO (Landline)",
-   "phone_number": "(02) 8927-5914",
-   "note": "Another QCDRRMO line",
-   "category": "Emergency",
-   "priority": 89
-  },
-  {
    "name": "QC EMS / Search & Rescue (Smart)",
    "phone_number": "0947-884-7498",
    "category": "Rescue",
@@ -50,6 +43,13 @@
    "phone_number": "(02) 8928-4396",
    "category": "Rescue",
    "priority": 90
+  },
+  {
+   "name": "Emergency Operations Center (Landline 2)",
+   "phone_number": "(02) 8927-5914",
+   "note": "Try this if the first landline is busy",
+   "category": "Emergency",
+   "priority": 89
   },
   {
    "name": "Philippine Red Cross",

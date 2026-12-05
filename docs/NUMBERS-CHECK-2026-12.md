@@ -13,7 +13,7 @@ that the line is answered. Re-check before each release.
 | EOC (Globe) | 0977-031-2892 | QC emergency hotlines page (2023) | Added 2026-12-02 |
 | EMS / Search & Rescue (Smart) | 0947-884-7498 | QC emergency hotlines page | Was labelled "EOC (Mobile 2)" |
 | EMS / Search & Rescue (Landline) | (02) 8928-4396 | QC emergency hotlines page; QCDRRMO page | Was mislabelled "QC DPOS Rescue". DPOS itself is (02) 8924-1851 per the [QC directory](https://quezoncity.gov.ph/quezon-city-government-directory/) |
-| QCDRRMO (Landline) | (02) 8927-5914 | [QC "your safety, our priority" post](https://quezoncity.gov.ph/ulat-sa-bayan-your-safety-our-priority-24-7-in-qc/); same barangay post as below | Added 2026-12-06. A 2018 Manila Bulletin report calls 927-5914 the monitoring center. The current QCDRRMO page doesn't list it. |
+| EOC (Landline 2) | (02) 8927-5914 | [QC "your safety, our priority" post](https://quezoncity.gov.ph/ulat-sa-bayan-your-safety-our-priority-24-7-in-qc/); same barangay post as below | Added 2026-12-06. A 2018 Manila Bulletin report calls 927-5914 the monitoring center. The current QCDRRMO page doesn't list it. |
 | Philippine Red Cross | 143 | 2026 PLDT home-safety article | |
 | QC Police District | (02) 8925-8326 | [QCPD page](https://quezoncity.gov.ph/departments/quezon-city-police-district/) | Also lists an emergency mobile, 0917-840-3925 (not added) |
 | QC Fire District | (02) 8330-2344 | [QC Fire District page](https://quezoncity.gov.ph/departments/quezon-city-fire-station/) | |

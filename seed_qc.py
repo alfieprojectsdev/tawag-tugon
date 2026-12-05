@@ -67,9 +67,9 @@ async def seed_qc_data():
             ("Emergency Operations Center (Landline)", "(02) 8988-4242", "Emergency", 94, "8038"),
             ("Emergency Operations Center (Smart)", "0947-885-9929", "Emergency", 93),
             ("Emergency Operations Center (Globe)", "0977-031-2892", "Emergency", 92),
-            ("QCDRRMO (Landline)", "(02) 8927-5914", "Emergency", 89),
             ("QC EMS / Search & Rescue (Smart)", "0947-884-7498", "Rescue", 91),
             ("QC EMS / Search & Rescue (Landline)", "(02) 8928-4396", "Rescue", 90),
+            ("Emergency Operations Center (Landline 2)", "(02) 8927-5914", "Emergency", 89),
             ("Philippine Red Cross", "143", "Medical", 88),
             ("QC Police District (QCPD)", "(02) 8925-8326", "Police", 85),
             ("QC Fire District", "(02) 8330-2344", "Fire", 80),
@@ -96,7 +96,7 @@ async def seed_qc_data():
         notes = {
             "163": "Listed hours 7 AM to 7 PM",
             "(02) 8888-8171": "Works from any network",
-            "(02) 8927-5914": "Another QCDRRMO line",
+            "(02) 8927-5914": "Try this if the first landline is busy",
             "0961-955-2092": "Emergencies and complaints",
             "0954-477-0593": "Emergencies and complaints",
         }
