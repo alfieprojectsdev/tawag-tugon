@@ -67,6 +67,7 @@ async def seed_qc_data():
             ("Emergency Operations Center (Landline)", "(02) 8988-4242", "Emergency", 94, "8038"),
             ("Emergency Operations Center (Smart)", "0947-885-9929", "Emergency", 93),
             ("Emergency Operations Center (Globe)", "0977-031-2892", "Emergency", 92),
+            ("QCDRRMO (Landline)", "(02) 8927-5914", "Emergency", 89),
             ("QC EMS / Search & Rescue (Smart)", "0947-884-7498", "Rescue", 91),
             ("QC EMS / Search & Rescue (Landline)", "(02) 8928-4396", "Rescue", 90),
             ("Philippine Red Cross", "143", "Medical", 88),
@@ -74,6 +75,8 @@ async def seed_qc_data():
             ("QC Fire District", "(02) 8330-2344", "Fire", 80),
             ("MMDA (Traffic & Road Emergencies)", "136", "Traffic", 60),
             ("Bantay Bata (Child Protection)", "163", "Social Welfare", 55),
+            ("Barangay San Vicente Hotline (Smart)", "0961-955-2092", "Barangay", 52),
+            ("Barangay San Vicente Hotline (Globe)", "0954-477-0593", "Barangay", 51),
             ("Barangay San Vicente Hall", "(02) 8523-9330", "Barangay", 50),
             ("Meralco (Power Outages)", "16211", "Utility", 30),
             ("Manila Water (24/7 Hotline)", "1627", "Utility", 25),
@@ -93,6 +96,9 @@ async def seed_qc_data():
         notes = {
             "163": "Listed hours 7 AM to 7 PM",
             "(02) 8888-8171": "Works from any network",
+            "(02) 8927-5914": "Another QCDRRMO line",
+            "0961-955-2092": "Emergencies and complaints",
+            "0954-477-0593": "Emergencies and complaints",
         }
 
         logger.info("Seeding %d verified QC contacts...", len(verified_contacts))

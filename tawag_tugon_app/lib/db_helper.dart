@@ -17,7 +17,7 @@ class DatabaseHelper {
   // Bump this whenever seed_data.dart changes: onUpgrade replaces the
   // bundled contacts, so an APK update delivers the new numbers even to
   // phones that never reach a sync server.
-  static const int _dbVersion = 9;
+  static const int _dbVersion = 10;
 
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
