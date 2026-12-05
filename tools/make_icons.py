@@ -104,8 +104,9 @@ def main() -> None:
         full = render(svg(0.56, "square"), work / "full.png", work)
         maskable = render(svg(0.46, "square"), work / "maskable.png", work)
         # Adaptive icons: 108 dp canvas, launchers show at least the middle
-        # 66 dp circle; a 0.44 box keeps the glyph's corners inside it.
-        foreground = render(svg(0.44, "none"), work / "foreground.png", work)
+        # 66 dp circle. The handset fills its box's corners, so the box's
+        # diagonal must fit: 0.40 * 108 * sqrt(2) = 61 dp.
+        foreground = render(svg(0.40, "none"), work / "foreground.png", work)
 
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
     for name, factor in densities.items():
